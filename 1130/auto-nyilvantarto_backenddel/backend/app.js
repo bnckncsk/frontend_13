@@ -21,10 +21,16 @@ app.get('/autok', async (_req, res) =>{
 });
 
 app.post('/uj-auto', async (req, res) => {
+    let fileContent = await fs.readFile('./data/data.json');
+    let data = JSON.parse(fileContent);
     const ujAuto = req.body;
-    await fs.writeFile('./data/data.json', JSON.stringify(ujAuto));
+    ujAuto.id = data.length > 0 ? Math.max(...data.map(a => a.id)) + 1 : 1;
 
-    res.status(201).json({message: 'Új kocsi hozzáadva'});
+    data.push(ujAuto)
+    
+    await fs.writeFile('./data/data.json', JSON.stringify(data, null, 2));
+
+    res.status(201).json({rendszam: ujAuto.rendszam});
 });
 
 app.delete('/autok/:id', async (req, res) => {

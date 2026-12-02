@@ -1,17 +1,20 @@
 [
-    {
-        "rendszam": "FTH-123",
-        "evjarat": 1999,
-        "fogyasztas": 6.6
-    },
-    {
-        "rendszam": "RGU-638",
-        "evjarat": 2020,
-        "fogyasztas": 5.3
-    },
-    {
-        "rendszam": "GJE-135",
-        "evjarat": 2006,
-        "fogyasztas": 4.9
-    }
+  {
+    "id": 1,
+    "rendszam": "FTH-123",
+    "evjarat": 1999,
+    "fogyasztas": 6.6
+  },
+  {
+    "id": 2,
+    "rendszam": "RGU-638",
+    "evjarat": 2020,
+    "fogyasztas": 5.3
+  },
+  {
+    "id": 3,
+    "rendszam": "AHF-256",
+    "evjarat": 2022,
+    "fogyasztas": 4.9
+  }
 ]

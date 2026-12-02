@@ -2,14 +2,16 @@ import Auto from "./Auto";
 import { listaz, torol } from "../data";
 
 export default function Autok({autok, setAutok}){
-    function handleTorles(rendszam){
-        // eredeti tömbből törlünk
-        torol(rendszam);
-        // majd frissítjük a state-et
-        setAutok(listaz());
+    async function handleTorles(id){
+        try {
+            await torol(id);
+            setAutok(await listaz());
+        } catch(err) {
+            console.log(err.message);
+        }
     }
 
     return (
-        autok.map( a => <Auto key={a.rendszam} {...a} onTorles={ () => handleTorles(a.rendszam) } /> )
+        autok.map( a => <Auto key={a.id} {...a} onTorles={ () => handleTorles(a.id) } /> )
     );
 }

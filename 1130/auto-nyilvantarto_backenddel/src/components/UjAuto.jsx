@@ -1,25 +1,37 @@
 import { useRef } from "react";
 import { felvesz, listaz } from "../data";
 
-export default function UjAuto({ setAutok }){
-    // const rendszam = useRef();
-    // const evjarat = useRef();
-    // const fogyasztas = useRef();
-    const input = {
-        rendszam: useRef(),
-        evjarat: useRef(),
-        fogyasztas: useRef()
-    }
+export default function UjAuto({ autok, setAutok }){
+    const rendszamRef = useRef();
+    const evjaratRef = useRef();
+    const fogyasztasRef = useRef();
 
-    function onSave() {
+    async function onSave() {
         const inputAuto = {
-            rendszam: input.rendszam.current.value,
-            evjarat: input.evjarat.current.value,
-            fogyasztas: input.fogyasztas.current.value
+            rendszam: rendszamRef.current.value.trim(),
+            evjarat: Number(evjaratRef.current.value),
+            fogyasztas: Number(fogyasztasRef.current.value)
         };
 
-        felvesz(inputAuto);
-        setAutok(listaz());
+        if (!inputAuto.rendszam) {
+            alert('Hianyzo rendszam');
+            return;
+        }
+        if (autok.find(a => a.rendszam === inputAuto.rendszam)) {
+            alert('Ez a rendszam mar szerepel!');
+            return;
+        }
+
+        try {
+            await felvesz(inputAuto);
+            setAutok(await listaz());
+
+            rendszamRef.current.value = '';
+            evjaratRef.current.value = '';
+            fogyasztasRef.current.value = '';
+        } catch (err) {
+            alert(err.message);
+        }
     }
 
     return (
@@ -29,19 +41,19 @@ export default function UjAuto({ setAutok }){
                     <tr>
                         <td>Rendszám:</td>
                         <td>
-                            <input type="text" ref={input.rendszam} placeholder="ABC-123"/>
+                            <input type="text" ref={rendszamRef} placeholder="ABC-123"/>
                         </td>
                     </tr>
                     <tr>
                         <td>Évjárat:</td>
                         <td>
-                            <input type="number" min="1900" ref={input.evjarat} placeholder="2026"/>
+                            <input type="number" min="1900" ref={evjaratRef} placeholder="2026"/>
                         </td>
                     </tr>
                     <tr>
                         <td>Fogyasztás:</td>
                         <td>
-                            <input type="number" step="0.1" min="0.1" ref={input.fogyasztas} placeholder="5.6"/>
+                            <input type="number" step="0.1" min="0.1" ref={fogyasztasRef} placeholder="5.6"/>
                         </td>
                     </tr>
                     <tr>

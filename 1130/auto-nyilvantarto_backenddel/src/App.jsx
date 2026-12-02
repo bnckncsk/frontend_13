@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 import Autok from './components/Autok'
@@ -6,7 +6,13 @@ import { listaz } from './data'
 import UjAuto from './components/UjAuto';
 
 function App() {
-  const [autok, setAutok] = useState(listaz());
+  const [autok, setAutok] = useState([]);
+
+  useEffect(() => {
+    listaz()
+      .then(setAutok)
+      .catch(err => console.log(err.message));
+  }, []);
 
   return (
     <>
@@ -22,7 +28,7 @@ function App() {
         </section>
         <section id="uj-autok">
           <h2>Autó felvétele</h2>
-          <UjAuto id="uj-autok" autok={autok} setAutok={setAutok}/>
+          <UjAuto autok={autok} setAutok={setAutok}/>
         </section>
       </main>
     </>
