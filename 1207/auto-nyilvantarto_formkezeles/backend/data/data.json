@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "rendszam": "FTH-123",
+    "evjarat": 1999,
+    "fogyasztas": 6.6
+  },
+  {
+    "id": 3,
+    "rendszam": "AHF-256",
+    "evjarat": 2022,
+    "fogyasztas": 4.9
+  },
+  {
+    "rendszam": "DJA-135",
+    "evjarat": 2002,
+    "fogyasztas": 4.2,
+    "id": 4
+  },
+  {
+    "rendszam": "RAF-135",
+    "evjarat": 1978,
+    "fogyasztas": 8.4,
+    "id": 5
+  },
+  {
+    "rendszam": "GAFA-135",
+    "evjarat": 2011,
+    "fogyasztas": 5.8,
+    "id": 6
+  }
+]
