@@ -1,149 +1,141 @@
 import { useState } from "react";
-import { felvesz, listaz } from "../data";
+import { useRef } from "react";
+import { useAuto } from "../AutoContext";
 
-export default function UjAuto({ setAutok }) {
+export default function UjAuto() {
+  const {autok, setAutok} = useAuto();
 
-    const aktualisEv = new Date().getFullYear();
+  const input = {
+    rendszam: useRef(),
+    evjarat: useRef(),
+    fogyasztas: useRef(),
+  };
 
-    const [values, setValues] = useState({
-        rendszam: "",
-        evjarat: "",
-        fogyasztas: ""
-    });
-    const [errors, setErrors] = useState({});
-    const [isSubmitted, setIsSubmitted] = useState(false);
+  const [inputError, setInputError] = useState({
+    rendszam: null,
+    evjarat: null,
+    fogyasztas: null
+  });
 
-    function validateForm(values) {
-        const errors = {};
+  async function onSave(event) {
+    event.preventDefault();
 
-        const rendszamRegex = /^[A-Z]{3,4}-[0-9]{3}$/;
+    const rv = rendszamValidate();
+    const ev = evjaratValidate();
+    const fv = fogyasztasValidate();
 
-        if (!values.rendszam.trim()) {
-            errors.rendszam = "Rendszám megadása kötelező!";
-        } else if (!rendszamRegex.test(values.rendszam.trim())) {
-            errors.rendszam = "Hibás rendszám! Formátum: ABC-123 vagy ABCD-123";
-        }
+    if( !rv || !ev || !fv )
+      return;
 
-        const evjarat = Number(values.evjarat);
-
-        if (values.evjarat === "") {
-            errors.evjarat = "Évjárat megadása kötelező!";
-        } else if (evjarat < 1960 || evjarat > aktualisEv) {
-            errors.evjarat = `Az évjárat 1960 és ${aktualisEv} között lehet!`;
-        }
-
-        const fogyasztas = Number(values.fogyasztas);
-
-        if (values.fogyasztas === "") {
-            errors.fogyasztas = "Fogyasztás megadása kötelező!";
-        } else if (fogyasztas < 2.0 || fogyasztas > 30.0) {
-            errors.fogyasztas = "A fogyasztás 2.0 és 30.0 liter között lehet!";
-        }
-
-        return errors;
-    }
-
-    function handleChange(e) {
-        const { name, value } = e.target;
-
-        setValues(prev => ({
-            ...prev,
-            [name]: value
-        }));
-
-        setIsSubmitted(false);
-    }
-
-    async function handleSubmit(e) {
-        e.preventDefault();
-
-        const validationErrors = validateForm(values);
-        setErrors(validationErrors);
-
-        if (Object.keys(validationErrors).length > 0) {
-            setIsSubmitted(false);
-            return;
-        }
-
-        const inputAuto = {
-            rendszam: values.rendszam.trim(),
-            evjarat: Number(values.evjarat),
-            fogyasztas: Number(values.fogyasztas)
-        };
-
-        try {
-            await felvesz(inputAuto);
-            setAutok(await listaz());
-
-            setValues({
-                rendszam: "",
-                evjarat: "",
-                fogyasztas: ""
-            });
-
-            setErrors({});
-            setIsSubmitted(true);
-
-        } catch (err) {
-            console.error(err.message);
-        }
-    }
+    const inputAuto = {
+      rendszam: input.rendszam.current.value,
+      evjarat: +input.evjarat.current.value,
+      fogyasztas: +input.fogyasztas.current.value,
+    };
     
-    return (
-        <form onSubmit={handleSubmit} noValidate>
-            <div>
-                <label htmlFor="rendszam">Rendszám:</label>
-                <input
-                    type="text"
-                    id="rendszam"
-                    name="rendszam"
-                    value={values.rendszam}
-                    onChange={handleChange}
-                    placeholder="ABC-123"
-                    aria-invalid={Boolean(errors.rendszam)}
-                />
+    const response = await fetch("http://localhost:3000/uj-auto", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(inputAuto)
+    });
 
-                {errors.rendszam && (<p style={{ color: "red" }} role="alert">{errors.rendszam}</p>)}
-            </div>
+    if(response.ok){
+      setAutok( prev =>{
+        return [...prev, inputAuto]
+      });      
+    }
 
-            <div>
-                <label htmlFor="evjarat">Évjárat:</label>
-                <input
-                    type="number"
-                    id="evjarat"
-                    name="evjarat"
-                    min="1960"
-                    max={aktualisEv}
-                    value={values.evjarat}
-                    onChange={handleChange}
-                    placeholder="2025"
-                    aria-invalid={Boolean(errors.evjarat)}
-                />
+  }
 
-                {errors.evjarat && (<p style={{ color: "red" }} role="alert">{errors.evjarat}</p>)}
-            </div>
+  function evjaratValidate(){
+    const evjarat = +input.evjarat.current.value;
+    const valid = evjarat >=  1960 && evjarat <= (new Date()).getFullYear();
+    
+    setInputError( prev => {
+        return {
+          ...prev,
+          evjarat: valid ? null : "Nem megfelelő az évszám!"
+        }
+    });   
 
-            <div>
-                <label htmlFor="fogyasztas">Fogyasztás:</label>
-                <input
-                    type="number"
-                    id="fogyasztas"
-                    name="fogyasztas"
-                    min="2"
-                    max="30"
-                    step="0.1"
-                    value={values.fogyasztas}
-                    onChange={handleChange}
-                    placeholder="5.6"
-                    aria-invalid={Boolean(errors.fogyasztas)}
-                />
+    return valid;
+  }
 
-                {errors.fogyasztas && (<p style={{ color: "red" }} role="alert">{errors.fogyasztas}</p>)}
-            </div>
+  function fogyasztasValidate(){
+    const fogyasztas = +input.fogyasztas.current.value;
+    const valid = fogyasztas >=  2 && fogyasztas <= 30;
+    
+    setInputError( prev => {
+        return {
+          ...prev,
+          fogyasztas: valid ? null : "Nem megfelelő a fogyasztás!"
+        }
+    });   
 
-            <button type="submit">Mentés</button>
+    return valid;
+  }
 
-            {isSubmitted && (<p style={{ color: "green" }}>Sikeres adatbeküldés!</p>)}
-        </form>
-    );
+  function rendszamValidate(){
+    const rendszam = input.rendszam.current.value;
+    const pattern = /^[A-Z]{3,4}-[0-9]{3}$/;
+    const valid = pattern.test(rendszam);
+
+    setInputError( prev =>{
+      return {
+        ...prev,
+        rendszam: valid ? null : "Nem megfelelő formátum!"
+      }
+    });
+
+    return valid;
+  }
+
+  return (
+    <form onSubmit={onSave}>
+      <table>
+        <tbody>
+          <tr>
+            <td>Rendszám:</td>
+            <td>
+              <input type="text" ref={input.rendszam} placeholder="ABC-123" onBlur={rendszamValidate} />
+            </td>
+            <td>
+              <span className="error">{inputError.rendszam}</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Évjárat:</td>
+            <td>
+              <input type="number" ref={input.evjarat} placeholder="2026" onBlur={evjaratValidate} />
+            </td>
+            <td>
+              <span className="error">{inputError.evjarat}</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Fogyasztás:</td>
+            <td>
+              <input
+                type="number"
+                step="0.1"
+                ref={input.fogyasztas}
+                placeholder="5.6"
+                onBlur={fogyasztasValidate}
+              />
+            </td>
+            <td>
+              <span className="error">{inputError.fogyasztas}</span>
+            </td>
+          </tr>
+          <tr>
+            <td colSpan="2">
+              <button type="submit">Mentés</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </form>
+  );
 }

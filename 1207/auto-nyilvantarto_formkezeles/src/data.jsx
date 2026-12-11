@@ -1,25 +1,32 @@
-export async function listaz() {
-    const response = await fetch(`http://localhost:3000/autok`);
-    if (!response.ok) throw new Error('Nem sikerült lekérni az autókat');
+let AUTOK = [
+  {
+    rendszam: "FTH-123",
+    evjarat: 1999,
+    fogyasztas: 6.6,
+  },
+  {
+    rendszam: "RAB-689",
+    evjarat: 2020,
+    fogyasztas: 5.3,
+  },
+  {
+    rendszam: "PPE-772",
+    evjarat: 2018,
+    fogyasztas: 4.9,
+  },
+];
 
-    const resData = await response.json();
-    return resData.autokData;
+export function listaz() {
+  return AUTOK;
 }
 
-export async function felvesz(ujAuto) {
-    const response = await fetch(`http://localhost:3000/uj-auto`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(ujAuto),
-    });
-    if (!response.ok) throw new Error('Nem sikerült menteni az autót');
-
-    return response.json();
+export function felvesz(ujAuto){    
+    // AUTOK.push(ujAuto);    -> ez nem lesz jó most nekünk
+    if(AUTOK.find( a=> a.rendszam == ujAuto.rendszam))
+      return;
+    AUTOK = [...AUTOK, ujAuto];
 }
 
-export async function torol(id) {
-    const response = await fetch(`http://localhost:3000/autok/${id}`, {
-        method: 'DELETE',
-    });
-    if (!response.ok) throw new Error('Nem sikerült törölni az autót');
+export function torol(rendszam){
+    AUTOK = AUTOK.filter( a => a.rendszam != rendszam);
 }

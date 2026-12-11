@@ -11,17 +11,17 @@ h2{
   margin-bottom: 20px;
 }
 
-#autok{
+#autok{  
   display: flex;
   flex-wrap: wrap;
 }
 
 #uj-autok{
-  width: 30%;
+  width: 35%;
 }
 
 .auto{
-  border: 2px solid skyblue;
+  border: 2px solid tomato;
   padding: 10px;
   width: 200px;
   margin-right: 10px;
@@ -29,20 +29,26 @@ h2{
 }
 
 button{
-  width: 75%;
-  background-color: rgb(159, 232, 245);
-  border: 2px solid skyblue;
+  width: 80%;
+  background-color: rgb(248, 161, 146);
+  border: 2px solid tomato;
   border-radius: 5px;
   font-size: 18px;
-  margin-top: 15px;
+  margin-top: 25px;
   margin-bottom: 10px;
   padding-top: 5px;
   padding-bottom: 5px;
 }
 
 button:hover{
-  background-color: skyblue;
-  border-color: rgb(159, 232, 245);
+  background-color: tomato;
+  border-color: rgb(248, 161, 146);
   color: whitesmoke;
-  box-shadow: 0 4px 8px 0 rgba(135, 206, 235, 0.4), 0 6px 20px 0 rgba(135, 206, 235, 0.2);
+  box-shadow: 0 4px 8px 0 rgba(255, 99, 71, 0.2), 0 6px 20px 0 rgba(255, 99, 71, 0.18);
+}
+
+.error{
+  color: red;
+  font-weight: 500;
+  font-size: 16px;  
 }

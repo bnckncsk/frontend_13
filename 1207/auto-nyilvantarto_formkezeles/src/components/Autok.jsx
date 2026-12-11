@@ -1,17 +1,15 @@
+import { useEffect } from "react";
 import Auto from "./Auto";
-import { listaz, torol } from "../data";
+import { useState } from "react";
+import { useAuto } from "../AutoContext";
 
-export default function Autok({autok, setAutok}){
-    async function handleTorles(id){
-        try {
-            await torol(id);
-            setAutok(await listaz());
-        } catch(err) {
-            console.log(err.message);
-        }
-    }
+export default function Autok() {
+  const {autok, setAutok, handleTorles} = useAuto();
 
-    return (
-        autok.map( a => <Auto key={a.id} {...a} onTorles={ () => handleTorles(a.id) } /> )
-    );
+  return (
+    autok.length > 0 &&
+    autok.map((a) => (
+      <Auto key={a.rendszam} {...a} onTorles={ () => handleTorles(a.rendszam) } />
+    ))
+  );
 }
